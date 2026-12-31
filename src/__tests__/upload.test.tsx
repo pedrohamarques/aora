@@ -7,6 +7,7 @@ import {
     screen,
     waitFor,
 } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import * as pick from "@/features/upload/pick-file";
 import { UploadForm } from "@/features/upload/upload-form";
@@ -79,6 +80,12 @@ test("says what is missing and uploads nothing", async () => {
     expect(screen.getByText("Use at least 3 characters.")).toBeOnTheScreen();
     expect(screen.getByText("Use at least 10 characters.")).toBeOnTheScreen();
     expect(upload).not.toHaveBeenCalled();
+
+    // The file errors are colored as the ones under the inputs.
+    const { color } = StyleSheet.flatten(
+        screen.getByText("Use at least 3 characters.").props.style,
+    );
+    expect(screen.getByText("Choose a video.")).toHaveStyle({ color });
 });
 
 test("refuses files the buckets would not take", async () => {

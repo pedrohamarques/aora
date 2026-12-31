@@ -1,6 +1,7 @@
 import { Button } from "@pedrohalmeida/astro-native/Button";
 import { Stack } from "@pedrohalmeida/astro-native/Stack";
 import { Text } from "@pedrohalmeida/astro-native/Text";
+import { useTheme } from "@pedrohalmeida/astro-native/ThemeProvider";
 import { Image } from "expo-image";
 import { StyleSheet } from "react-native";
 import { type Control, useController } from "react-hook-form";
@@ -20,6 +21,8 @@ export function FileField({ control, name, label, disabled }: FileFieldProps) {
         field: { value, onChange, onBlur },
         fieldState: { error },
     } = useController({ control, name });
+
+    const theme = useTheme();
 
     async function choose() {
         const file = await pickFile(name);
@@ -46,7 +49,11 @@ export function FileField({ control, name, label, disabled }: FileFieldProps) {
             <Button variant='outline' disabled={disabled} onPress={choose}>
                 {value ? `Change ${label}` : `Choose ${label}`}
             </Button>
-            {error && <Text color='danger'>{error.message ?? ""}</Text>}
+            {error && (
+                <Text variant='caption' color={theme.feedback.danger.text}>
+                    {error.message ?? ""}
+                </Text>
+            )}
         </Stack>
     );
 }
