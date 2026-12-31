@@ -4,7 +4,7 @@
     "main": "expo-router/entry",
     "dependencies": {
         "@hookform/resolvers": "^7.1.2",
-        "@pedrohalmeida/astro-native": "^1.1.0",
+        "@pedrohalmeida/astro-native": "^1.1.1",
         "@pedrohalmeida/astro-tokens": "^0.4.0",
         "@react-native-community/slider": "5.2.1",
         "@supabase/supabase-js": "^2.121.0",
