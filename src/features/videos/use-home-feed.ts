@@ -1,10 +1,12 @@
 import { useState } from "react";
 
+import { usePagedVideos } from "@/features/videos/use-paged-videos";
 import { useFeed, useLatestVideos } from "@/features/videos/use-videos";
 
 export function useHomeFeed() {
     const feed = useFeed();
     const latest = useLatestVideos();
+    const list = usePagedVideos(feed);
     // Only for a pull: fetches in the background show no spinner.
     const [refreshing, setRefreshing] = useState(false);
 
@@ -18,28 +20,12 @@ export function useHomeFeed() {
         setRefreshing(false);
     }
 
-    function loadNextPage() {
-        // A failed page waits for the retry, or scrolling would ask again.
-        if (
-            feed.hasNextPage &&
-            !feed.isFetchingNextPage &&
-            !feed.isFetchNextPageError
-        ) {
-            feed.fetchNextPage({ cancelRefetch: false });
-        }
-    }
-
     return {
-        videos: feed.data ?? [],
+        ...list,
         latestVideos: latest.data ?? [],
-        loading: feed.isPending,
-        failed: (feed.isError && !feed.isFetchNextPageError) || latest.isError,
-        loadingNextPage: feed.isFetchingNextPage,
-        nextPageFailed: feed.isFetchNextPageError,
+        failed: list.failed || latest.isError,
         refreshing,
         reload,
         refresh,
-        loadNextPage,
-        retryNextPage: () => feed.fetchNextPage(),
     };
 }

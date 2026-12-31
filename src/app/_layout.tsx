@@ -81,6 +81,10 @@ function Navigation({ signedIn }: { signedIn: boolean }) {
                             name='(tabs)'
                             options={{ headerShown: false }}
                         />
+                        <Stack.Screen
+                            name='search'
+                            options={{ title: "Search" }}
+                        />
                     </Stack.Protected>
                     <Stack.Protected guard={!signedIn}>
                         <Stack.Screen

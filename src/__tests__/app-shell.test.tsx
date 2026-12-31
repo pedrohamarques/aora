@@ -1,6 +1,7 @@
 import { useToast } from "@pedrohalmeida/astro-native/Toast";
 import { themes } from "@pedrohalmeida/astro-tokens/native";
 import type { Session } from "@supabase/supabase-js";
+import { router } from "expo-router";
 import {
     act,
     fireEvent,
@@ -15,6 +16,7 @@ import ProfileScreen from "@/app/(tabs)/profile";
 import UploadScreen from "@/app/(tabs)/upload";
 import RootLayout from "@/app/_layout";
 import OnboardingScreen from "@/app/onboarding";
+import SearchScreen from "@/app/search";
 import SignInScreen from "@/app/sign-in";
 import SignUpScreen from "@/app/sign-up";
 import * as authService from "@/features/auth/auth-service";
@@ -27,6 +29,7 @@ import { queryClient } from "@/lib/query-client";
 const routes = {
     _layout: RootLayout,
     onboarding: OnboardingScreen,
+    search: SearchScreen,
     "sign-in": SignInScreen,
     "sign-up": SignUpScreen,
     "(tabs)/_layout": TabsLayout,
@@ -149,6 +152,28 @@ test("switches tabs", async () => {
     await fireEvent.press(screen.getByRole("button", { name: /Profile/ }));
 
     expect(screen.getByText("Your profile comes later.")).toBeOnTheScreen();
+});
+
+test("searches from home and comes back to it", async () => {
+    mockSession(session);
+    const search = jest
+        .spyOn(videosService, "searchVideos")
+        .mockResolvedValue({ videos: [], next: null });
+    await renderRouter(routes);
+    const input = screen.getByLabelText("Search videos");
+
+    await fireEvent.changeText(input, "  bars ");
+    await fireEvent(input, "submitEditing");
+
+    expect(screen).toHavePathname("/search");
+    expect(
+        await screen.findByText('No videos match "bars".'),
+    ).toBeOnTheScreen();
+    expect(search).toHaveBeenCalledWith("bars", null);
+
+    await act(() => router.back());
+
+    expect(screen).toHavePathname("/");
 });
 
 test("lets any screen show a toast", async () => {
