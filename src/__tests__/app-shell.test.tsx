@@ -20,6 +20,7 @@ import SearchScreen from "@/app/search";
 import SignInScreen from "@/app/sign-in";
 import SignUpScreen from "@/app/sign-up";
 import * as authService from "@/features/auth/auth-service";
+import * as usersService from "@/features/profile/users-service";
 import * as videosService from "@/features/videos/videos-service";
 import { getNavigationTheme } from "@/lib/navigation-theme";
 import { queryClient } from "@/lib/query-client";
@@ -51,6 +52,14 @@ function mockSession(initial?: Session | null) {
         next: null,
     });
     jest.spyOn(videosService, "listLatestVideos").mockResolvedValue([]);
+    jest.spyOn(videosService, "listCreatorVideos").mockResolvedValue({
+        videos: [],
+        next: null,
+    });
+    jest.spyOn(usersService, "getProfile").mockResolvedValue({
+        id: "user-id",
+        username: "ana",
+    });
     jest.spyOn(authService, "onSessionChange").mockImplementation(listener => {
         emit = listener;
 
@@ -86,7 +95,7 @@ test("keeps the tabs closed to a signed out deep link", async () => {
     mockSession(null);
     await renderRouter(routes, { initialUrl: "/profile" });
 
-    expect(screen.queryByText("Your profile comes later.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
     expect(screen).toHavePathname("/onboarding");
 });
 
@@ -151,7 +160,7 @@ test("switches tabs", async () => {
 
     await fireEvent.press(screen.getByRole("button", { name: /Profile/ }));
 
-    expect(screen.getByText("Your profile comes later.")).toBeOnTheScreen();
+    expect(await screen.findByText("ana")).toBeOnTheScreen();
 });
 
 test("searches from home and comes back to it", async () => {
