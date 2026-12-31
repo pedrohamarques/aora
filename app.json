@@ -1,58 +1,42 @@
 {
-    "expo": {
-        "name": "aora",
-        "slug": "aora",
-        "version": "1.0.0",
-        "orientation": "portrait",
-        "icon": "./assets/icon.png",
-        "userInterfaceStyle": "light",
-        "splash": {
-            "image": "./assets/splash.png",
-            "resizeMode": "contain",
-            "backgroundColor": "#ffffff"
-        },
-        "ios": {
-            "supportsTablet": true,
-            "package": "com.pedro.aora"
-        },
-        "android": {
-            "adaptiveIcon": {
-                "foregroundImage": "./assets/adaptive-icon.png",
-                "backgroundColor": "#ffffff"
-            }
-        },
-        "web": {
-            "favicon": "./assets/favicon.png"
-        },
-        "plugins": [
-            [
-                "expo-font",
-                {
-                    "fonts": [
-                        "./src/assets/fonts/Poppins-Black.ttf",
-                        "./src/assets/fonts/Poppins-Bold.ttf",
-                        "./src/assets/fonts/Poppins-ExtraBold.ttf",
-                        "./src/assets/fonts/Poppins-Light.ttf",
-                        "./src/assets/fonts/Poppins-ExtraLight.ttf",
-                        "./src/assets/fonts/Poppins-Medium.ttf",
-                        "./src/assets/fonts/Poppins-Regular.ttf",
-                        "./src/assets/fonts/Poppins-SemiBold.ttf",
-                        "./src/assets/fonts/Poppins-Thin.ttf"
-                    ]
-                }
-            ],
-            [
-                "expo-av",
-                {
-                    "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone."
-                }
-            ],
-            [
-                "expo-document-picker",
-                {
-                    "iCloudContainerEnvironment": "Production"
-                }
-            ]
-        ]
+  "expo": {
+    "name": "aora",
+    "slug": "aora",
+    "version": "1.0.0",
+    "scheme": "aora",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.pedro.aora"
+    },
+    "android": {
+      "package": "com.pedro.aora",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 76,
+          "backgroundColor": "#2f70dc",
+          "dark": {
+            "backgroundColor": "#1e2228"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
+  }
 }
