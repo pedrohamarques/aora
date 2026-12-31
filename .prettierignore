@@ -3,3 +3,4 @@ package-lock.json
 MODERNIZATION.md
 supabase/.temp
 supabase/config.jsonc
+src/types/database.ts

@@ -14,6 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { fonts } from "@/lib/fonts";
 import { getNavigationTheme } from "@/lib/navigation-theme";
+// Imported here so a missing setting is reported as soon as the app starts.
+import "@/lib/supabase";
 
 SplashScreen.preventAutoHideAsync();
 

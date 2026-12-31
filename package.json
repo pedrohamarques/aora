@@ -6,6 +6,7 @@
         "@pedrohalmeida/astro-native": "^1.1.0",
         "@pedrohalmeida/astro-tokens": "^0.4.0",
         "@react-native-community/slider": "5.2.1",
+        "@supabase/supabase-js": "^2.121.0",
         "expo": "~58.1.5",
         "expo-asset": "~58.0.21",
         "expo-constants": "~58.0.16",
@@ -13,6 +14,7 @@
         "expo-linking": "~58.0.18",
         "expo-router": "~58.1.2",
         "expo-splash-screen": "~58.0.16",
+        "expo-sqlite": "~58.0.20",
         "expo-status-bar": "~58.0.6",
         "expo-system-ui": "~58.0.7",
         "react": "19.3.0",
@@ -49,6 +51,7 @@
         "typecheck": "tsc --noEmit",
         "test": "jest",
         "test:db": "supabase test db",
+        "types:db": "supabase gen types typescript --local --schema public > src/types/database.ts",
         "prepare": "husky"
     },
     "private": true,
@@ -61,6 +64,9 @@
             "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|@pedrohalmeida|react-navigation|@react-navigation|standard-navigation))",
             "/node_modules/react-native-reanimated/plugin/",
             "/node_modules/@react-native/babel-preset/"
+        ],
+        "setupFiles": [
+            "<rootDir>/jest.setup.js"
         ]
     }
 }
