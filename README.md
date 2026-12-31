@@ -48,4 +48,4 @@ npx supabase migration new <name>        # add a migration
 npm run types:db                         # regenerate src/types/database.ts
 ```
 
-To update the hosted project, run `npx supabase login` and `npx supabase link` once, then `npx supabase db push`. Do not pass `--include-seed`: it would create the test users there.
+To update the hosted project, run `npx supabase login` and `npx supabase link` once, then `npx supabase db push --remote`. Without `--remote` it targets the local database. Do not pass `--include-seed`: it would create the test users there.
