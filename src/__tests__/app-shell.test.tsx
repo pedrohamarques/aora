@@ -17,6 +17,7 @@ import RootLayout from "@/app/_layout";
 import SignInScreen from "@/app/sign-in";
 import * as authService from "@/features/auth/auth-service";
 import { getNavigationTheme } from "@/lib/navigation-theme";
+import { queryClient } from "@/lib/query-client";
 
 // The routes are passed in one by one. With `renderRouter("./src/app")`,
 // expo-router 58.1.2 fails to render the layout under Jest.
@@ -83,6 +84,16 @@ test("follows the session as it changes", async () => {
 
     await act(() => emit(null));
     expect(screen.getByText("Signing in comes later.")).toBeOnTheScreen();
+});
+
+test("forgets loaded data on sign out", async () => {
+    mockSession(session);
+    await renderRouter(routes);
+    queryClient.setQueryData(["profiles", "user-id"], { username: "ana" });
+
+    await act(() => emit(null));
+
+    expect(queryClient.getQueryData(["profiles", "user-id"])).toBeUndefined();
 });
 
 test("stops listening when the app unmounts", async () => {
