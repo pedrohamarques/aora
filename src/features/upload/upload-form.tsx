@@ -4,10 +4,12 @@ import { Button } from "@pedrohalmeida/astro-native/Button";
 import { ProgressBar } from "@pedrohalmeida/astro-native/ProgressBar";
 import { Stack } from "@pedrohalmeida/astro-native/Stack";
 import { useToast } from "@pedrohalmeida/astro-native/Toast";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { FormTextInput } from "@/features/auth/form-text-input";
 import { FileField } from "@/features/upload/file-field";
+import type { FileKind } from "@/features/upload/pick-file";
 import {
     uploadSchema,
     type UploadValues,
@@ -17,6 +19,8 @@ import { useUploadVideo } from "@/features/upload/use-upload-video";
 export function UploadForm({ onUploaded }: { onUploaded: () => void }) {
     const toast = useToast();
     const { upload, uploading, failed, progress } = useUploadVideo();
+    // One file at a time, and no upload while the next one is on its way.
+    const [picking, setPicking] = useState<FileKind | null>(null);
     const { control, handleSubmit, reset } = useForm<UploadValues>({
         resolver: zodResolver(uploadSchema),
         defaultValues: {
@@ -64,13 +68,19 @@ export function UploadForm({ onUploaded }: { onUploaded: () => void }) {
                 control={control}
                 name='video'
                 label='video'
-                disabled={uploading}
+                disabled={uploading || picking === "thumbnail"}
+                picking={picking === "video"}
+                onPickingChange={active => setPicking(active ? "video" : null)}
             />
             <FileField
                 control={control}
                 name='thumbnail'
                 label='thumbnail'
-                disabled={uploading}
+                disabled={uploading || picking === "video"}
+                picking={picking === "thumbnail"}
+                onPickingChange={active =>
+                    setPicking(active ? "thumbnail" : null)
+                }
             />
             <FormTextInput
                 control={control}
@@ -90,6 +100,7 @@ export function UploadForm({ onUploaded }: { onUploaded: () => void }) {
             <Button
                 fill
                 loading={uploading}
+                disabled={picking !== null}
                 onPress={() => {
                     submit();
                 }}>

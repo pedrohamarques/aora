@@ -2,6 +2,7 @@ import { Button } from "@pedrohalmeida/astro-native/Button";
 import { Stack } from "@pedrohalmeida/astro-native/Stack";
 import { Text } from "@pedrohalmeida/astro-native/Text";
 import { useTheme } from "@pedrohalmeida/astro-native/ThemeProvider";
+import { useToast } from "@pedrohalmeida/astro-native/Toast";
 import { Image } from "expo-image";
 import { StyleSheet } from "react-native";
 import { type Control, useController } from "react-hook-form";
@@ -14,42 +15,73 @@ type FileFieldProps = {
     name: FileKind;
     label: string;
     disabled: boolean;
+    /** The picker is preparing this file, which can take a while. */
+    picking: boolean;
+    onPickingChange: (picking: boolean) => void;
 };
 
-export function FileField({ control, name, label, disabled }: FileFieldProps) {
+export function FileField({
+    control,
+    name,
+    label,
+    disabled,
+    picking,
+    onPickingChange,
+}: FileFieldProps) {
     const {
         field: { value, onChange, onBlur },
         fieldState: { error },
     } = useController({ control, name });
 
     const theme = useTheme();
+    const toast = useToast();
 
     async function choose() {
-        const file = await pickFile(name);
+        onPickingChange(true);
 
-        if (file) {
-            onChange(file);
-            // Says at once when the file cannot be used.
-            onBlur();
+        try {
+            const file = await pickFile(name);
+
+            if (file) {
+                onChange(file);
+                // Says at once when the file cannot be used.
+                onBlur();
+            }
+        } catch {
+            toast.show({
+                message: `Could not open the ${label}.`,
+                intent: "danger",
+            });
+        } finally {
+            onPickingChange(false);
         }
     }
 
     return (
         <Stack gap={8}>
-            {value && name === "thumbnail" && (
+            {picking && (
+                <Text aria-live='polite'>{`Preparing the ${label}…`}</Text>
+            )}
+            {!picking && value && name === "thumbnail" && (
                 <Image
                     source={value.uri}
                     style={styles.preview}
                     accessibilityLabel='Chosen thumbnail'
                 />
             )}
-            {value && name === "video" && (
+            {!picking && value && name === "video" && (
                 <Text>{`Video chosen, ${(value.size / 1024 / 1024).toFixed(1)} MB.`}</Text>
             )}
-            <Button variant='outline' disabled={disabled} onPress={choose}>
+            <Button
+                variant='outline'
+                disabled={disabled}
+                loading={picking}
+                onPress={() => {
+                    choose();
+                }}>
                 {value ? `Change ${label}` : `Choose ${label}`}
             </Button>
-            {error && (
+            {!picking && error && (
                 <Text variant='caption' color={theme.feedback.danger.text}>
                     {error.message ?? ""}
                 </Text>

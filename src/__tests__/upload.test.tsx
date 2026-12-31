@@ -2,6 +2,7 @@ import { ThemeProvider } from "@pedrohalmeida/astro-native/ThemeProvider";
 import { ToastProvider } from "@pedrohalmeida/astro-native/Toast";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+    act,
     fireEvent,
     render,
     screen,
@@ -170,4 +171,28 @@ test("keeps the form after a failure", async () => {
     await press("Upload");
 
     await waitFor(() => expect(upload).toHaveBeenCalledTimes(2));
+});
+
+test("shows that the next file is on its way, and waits for it", async () => {
+    mockPick();
+    await renderForm();
+    await fill();
+
+    let finish = (_: typeof video) => {};
+    jest.spyOn(pick, "pickFile").mockReturnValue(
+        new Promise(resolve => {
+            finish = resolve;
+        }),
+    );
+    await press("Change video");
+
+    expect(screen.getByText("Preparing the video…")).toBeOnTheScreen();
+    expect(screen.queryByText(/Video chosen/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Upload" })).toBeDisabled();
+
+    await act(async () => finish({ ...video, size: 3 * 1024 * 1024 }));
+
+    expect(screen.getByText("Video chosen, 3.0 MB.")).toBeOnTheScreen();
+    expect(screen.queryByText("Preparing the video…")).toBeNull();
+    expect(screen.getByRole("button", { name: "Upload" })).toBeEnabled();
 });
