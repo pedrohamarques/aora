@@ -135,6 +135,21 @@
     // The maximum file size allowed (e.g. "5MB", "500KB").
     "file_size_limit": "50MiB",
 
+    // The buckets are created by a migration. They are repeated here to upload the seed files locally.
+    "buckets": {
+      "videos": {
+        "public": true,
+        "file_size_limit": "50MiB",
+        "allowed_mime_types": ["video/mp4", "video/quicktime"],
+        "objects_path": "./seed-files/videos"
+      },
+      "thumbnails": {
+        "public": true,
+        "file_size_limit": "5MiB",
+        "allowed_mime_types": ["image/jpeg", "image/png", "image/webp"],
+        "objects_path": "./seed-files/thumbnails"
+      }
+    },
     // Uncomment to configure local storage buckets
     // "buckets": {
     //   "images": {
@@ -209,7 +224,7 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 6,
+    "minimum_password_length": 8,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "",
