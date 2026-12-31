@@ -1,42 +1,42 @@
 {
-  "expo": {
-    "name": "aora",
-    "slug": "aora",
-    "version": "1.0.0",
-    "scheme": "aora",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.pedro.aora"
-    },
-    "android": {
-      "package": "com.pedro.aora",
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
-    },
-    "plugins": [
-      "expo-router",
-      [
-        "expo-splash-screen",
-        {
-          "image": "./assets/splash-icon.png",
-          "imageWidth": 76,
-          "backgroundColor": "#2f70dc",
-          "dark": {
-            "backgroundColor": "#1e2228"
-          }
+    "expo": {
+        "name": "aora",
+        "slug": "aora",
+        "version": "1.0.0",
+        "scheme": "aora",
+        "orientation": "portrait",
+        "icon": "./assets/icon.png",
+        "userInterfaceStyle": "automatic",
+        "ios": {
+            "supportsTablet": true,
+            "bundleIdentifier": "com.pedro.aora"
+        },
+        "android": {
+            "package": "com.pedro.aora",
+            "adaptiveIcon": {
+                "backgroundColor": "#E6F4FE",
+                "foregroundImage": "./assets/android-icon-foreground.png",
+                "backgroundImage": "./assets/android-icon-background.png",
+                "monochromeImage": "./assets/android-icon-monochrome.png"
+            },
+            "predictiveBackGestureEnabled": false
+        },
+        "plugins": [
+            "expo-router",
+            [
+                "expo-splash-screen",
+                {
+                    "image": "./assets/splash-icon.png",
+                    "imageWidth": 76,
+                    "backgroundColor": "#2f70dc",
+                    "dark": {
+                        "backgroundColor": "#1e2228"
+                    }
+                }
+            ]
+        ],
+        "experiments": {
+            "typedRoutes": true
         }
-      ]
-    ],
-    "experiments": {
-      "typedRoutes": true
     }
-  }
 }
