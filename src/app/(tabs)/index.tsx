@@ -1,7 +1,5 @@
 import { Banner } from "@pedrohalmeida/astro-native/Banner";
 import { Button } from "@pedrohalmeida/astro-native/Button";
-import { Skeleton } from "@pedrohalmeida/astro-native/Skeleton";
-import { Spinner } from "@pedrohalmeida/astro-native/Spinner";
 import { Stack } from "@pedrohalmeida/astro-native/Stack";
 import { Text } from "@pedrohalmeida/astro-native/Text";
 import { sizes } from "@pedrohalmeida/astro-tokens/native";
@@ -11,7 +9,12 @@ import { FlatList, StyleSheet } from "react-native";
 import { LatestVideos } from "@/features/videos/latest-videos";
 import { useHomeFeed } from "@/features/videos/use-home-feed";
 import { VideoCard } from "@/features/videos/video-card";
+import {
+    NextPageStatus,
+    VideoListSkeleton,
+} from "@/features/videos/video-list-states";
 import { VideoPlaybackProvider } from "@/features/videos/video-playback";
+import { VideoSearchInput } from "@/features/videos/video-search-input";
 
 export default function HomeScreen() {
     const router = useRouter();
@@ -28,8 +31,18 @@ export default function HomeScreen() {
                 refreshing={feed.refreshing}
                 onRefresh={feed.refresh}
                 onEndReached={feed.loadNextPage}
+                // The first tap on a video plays it, not only closes the keyboard.
+                keyboardShouldPersistTaps='handled'
                 ListHeaderComponent={
                     <Stack gap={24}>
+                        <VideoSearchInput
+                            onSearch={query =>
+                                router.push({
+                                    pathname: "/search",
+                                    params: { query },
+                                })
+                            }
+                        />
                         {feed.failed && (
                             <Banner
                                 intent='danger'
@@ -50,13 +63,7 @@ export default function HomeScreen() {
                 }
                 ListEmptyComponent={
                     feed.loading ? (
-                        <Stack gap={16}>
-                            <Skeleton
-                                height={200}
-                                accessibilityLabel='Loading videos'
-                            />
-                            <Skeleton height={200} />
-                        </Stack>
+                        <VideoListSkeleton />
                     ) : feed.failed ? undefined : (
                         <Stack gap={16}>
                             <Text align='center'>No videos yet.</Text>
@@ -67,18 +74,11 @@ export default function HomeScreen() {
                     )
                 }
                 ListFooterComponent={
-                    feed.loadingNextPage ? (
-                        <Spinner />
-                    ) : feed.nextPageFailed ? (
-                        <Banner
-                            intent='danger'
-                            action={{
-                                label: "Try again",
-                                onPress: feed.retryNextPage,
-                            }}>
-                            Could not load more videos.
-                        </Banner>
-                    ) : undefined
+                    <NextPageStatus
+                        loading={feed.loadingNextPage}
+                        failed={feed.nextPageFailed}
+                        onRetry={feed.retryNextPage}
+                    />
                 }
             />
         </VideoPlaybackProvider>
