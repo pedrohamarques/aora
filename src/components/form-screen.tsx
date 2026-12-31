@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-/** A screen that scrolls, so the keyboard never covers what is being filled in. */
 export function FormScreen({ children }: { children: ReactNode }) {
     const headerHeight = useHeaderHeight();
     const { bottom } = useSafeAreaInsets();

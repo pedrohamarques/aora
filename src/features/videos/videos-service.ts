@@ -6,7 +6,6 @@ export const LATEST_COUNT = 7;
 const COLUMNS =
     "id, title, prompt, video_path, thumbnail_path, created_at, creator:profiles!inner(id, username)";
 
-/** Where the next page starts: after the last video of the one before. */
 export type VideoCursor = { createdAt: string; id: string };
 
 function publicUrl(bucket: "videos" | "thumbnails", path: string) {

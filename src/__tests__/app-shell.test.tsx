@@ -14,6 +14,7 @@ import HomeScreen from "@/app/(tabs)/index";
 import ProfileScreen from "@/app/(tabs)/profile";
 import UploadScreen from "@/app/(tabs)/upload";
 import RootLayout from "@/app/_layout";
+import OnboardingScreen from "@/app/onboarding";
 import SignInScreen from "@/app/sign-in";
 import SignUpScreen from "@/app/sign-up";
 import * as authService from "@/features/auth/auth-service";
@@ -24,6 +25,7 @@ import { queryClient } from "@/lib/query-client";
 // expo-router 58.1.2 fails to render the layout under Jest.
 const routes = {
     _layout: RootLayout,
+    onboarding: OnboardingScreen,
     "sign-in": SignInScreen,
     "sign-up": SignUpScreen,
     "(tabs)/_layout": TabsLayout,
@@ -35,6 +37,7 @@ const routes = {
 const session = { user: { id: "user-id" } } as Session;
 const unsubscribe = jest.fn();
 const signInButton = { name: "Sign in" };
+const createButton = { name: "Create an account" };
 let emit: (session: Session | null) => void;
 
 /** Starts with the given session, or still reading it when there is none. */
@@ -59,15 +62,15 @@ test("shows no screen while the session is read", async () => {
     mockSession();
     await renderRouter(routes);
 
-    expect(screen.queryByRole("button", signInButton)).toBeNull();
+    expect(screen.queryByRole("button", createButton)).toBeNull();
     expect(screen.queryByText("Videos will show up here.")).toBeNull();
 });
 
-test("opens sign in without a session", async () => {
+test("opens onboarding without a session", async () => {
     mockSession(null);
     await renderRouter(routes);
 
-    expect(screen.getByRole("button", signInButton)).toBeOnTheScreen();
+    expect(screen).toHavePathname("/onboarding");
 });
 
 test("keeps the tabs closed to a signed out deep link", async () => {
@@ -75,16 +78,26 @@ test("keeps the tabs closed to a signed out deep link", async () => {
     await renderRouter(routes, { initialUrl: "/profile" });
 
     expect(screen.queryByText("Your profile comes later.")).toBeNull();
-    expect(screen.getByRole("button", signInButton)).toBeOnTheScreen();
+    expect(screen).toHavePathname("/onboarding");
+});
+
+test.each([
+    [createButton.name, "/sign-up"],
+    [signInButton.name, "/sign-in"],
+])("leads from onboarding with %s", async (name, pathname) => {
+    mockSession(null);
+    await renderRouter(routes);
+
+    await fireEvent.press(screen.getByRole("button", { name }));
+
+    expect(screen).toHavePathname(pathname);
 });
 
 test("switches between sign in and sign up", async () => {
     mockSession(null);
-    await renderRouter(routes);
+    await renderRouter(routes, { initialUrl: "/sign-in" });
 
-    await fireEvent.press(
-        screen.getByRole("button", { name: "Create an account" }),
-    );
+    await fireEvent.press(screen.getByRole("button", createButton));
     expect(screen).toHavePathname("/sign-up");
 
     await fireEvent.press(
@@ -101,7 +114,7 @@ test("follows the session as it changes", async () => {
     expect(screen.getByText("Videos will show up here.")).toBeOnTheScreen();
 
     await act(() => emit(null));
-    expect(screen.getByRole("button", signInButton)).toBeOnTheScreen();
+    expect(screen).toHavePathname("/onboarding");
 });
 
 test("forgets loaded data on sign out", async () => {

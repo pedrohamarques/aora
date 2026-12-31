@@ -36,7 +36,6 @@ export function useLatestVideos() {
     });
 }
 
-/** Does not search until there is something to search for. */
 export function useVideoSearch(search: string) {
     const text = search.trim();
 

@@ -21,7 +21,6 @@ export const supabase = createClient<Database>(
     },
 );
 
-// Refresh the session only while the app is in the foreground.
 AppState.addEventListener("change", state => {
     if (state === "active") {
         supabase.auth.startAutoRefresh();
