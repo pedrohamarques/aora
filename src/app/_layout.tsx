@@ -70,7 +70,9 @@ function Navigation({ signedIn }: { signedIn: boolean }) {
         <NavigationThemeProvider value={getNavigationTheme(theme, dark)}>
             {/* The offset keeps toasts above the tab bar. */}
             <ToastProvider offset={bottom + sizes[64]}>
-                <Stack>
+                {/* Without this the header is see-through on iOS 26, and covers
+                    the top of the screen. */}
+                <Stack screenOptions={{ headerTransparent: false }}>
                     <Stack.Protected guard={signedIn}>
                         <Stack.Screen
                             name='(tabs)'
@@ -81,6 +83,10 @@ function Navigation({ signedIn }: { signedIn: boolean }) {
                         <Stack.Screen
                             name='sign-in'
                             options={{ title: "Sign in" }}
+                        />
+                        <Stack.Screen
+                            name='sign-up'
+                            options={{ title: "Sign up" }}
                         />
                     </Stack.Protected>
                 </Stack>
