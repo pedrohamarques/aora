@@ -38,6 +38,14 @@
             "expo-asset",
             "expo-sqlite",
             "expo-image",
+            [
+                "expo-image-picker",
+                {
+                    "photosPermission": "aora needs your library to upload videos and thumbnails.",
+                    "cameraPermission": false,
+                    "microphonePermission": false
+                }
+            ],
             "expo-video"
         ],
         "experiments": {
