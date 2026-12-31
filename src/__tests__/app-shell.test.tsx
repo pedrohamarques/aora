@@ -1,6 +1,12 @@
 import { useToast } from "@pedrohalmeida/astro-native/Toast";
 import { themes } from "@pedrohalmeida/astro-tokens/native";
-import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import type { Session } from "@supabase/supabase-js";
+import {
+    act,
+    fireEvent,
+    renderRouter,
+    screen,
+} from "expo-router/testing-library";
 import { Pressable, Text } from "react-native";
 
 import TabsLayout from "@/app/(tabs)/_layout";
@@ -8,22 +14,89 @@ import HomeScreen from "@/app/(tabs)/index";
 import ProfileScreen from "@/app/(tabs)/profile";
 import UploadScreen from "@/app/(tabs)/upload";
 import RootLayout from "@/app/_layout";
+import SignInScreen from "@/app/sign-in";
+import * as authService from "@/features/auth/auth-service";
 import { getNavigationTheme } from "@/lib/navigation-theme";
 
 // The routes are passed in one by one. With `renderRouter("./src/app")`,
 // expo-router 58.1.2 fails to render the layout under Jest.
 const routes = {
     _layout: RootLayout,
+    "sign-in": SignInScreen,
     "(tabs)/_layout": TabsLayout,
     "(tabs)/index": HomeScreen,
     "(tabs)/upload": UploadScreen,
     "(tabs)/profile": ProfileScreen,
 };
 
-test("opens on the home tab and switches tabs", async () => {
+const session = { user: { id: "user-id" } } as Session;
+const unsubscribe = jest.fn();
+let emit: (session: Session | null) => void;
+
+/** Starts with the given session, or still reading it when there is none. */
+function mockSession(initial?: Session | null) {
+    jest.spyOn(authService, "onSessionChange").mockImplementation(listener => {
+        emit = listener;
+
+        if (initial !== undefined) {
+            listener(initial);
+        }
+
+        return unsubscribe;
+    });
+}
+
+afterEach(() => {
+    jest.restoreAllMocks();
+    unsubscribe.mockClear();
+});
+
+test("shows no screen while the session is read", async () => {
+    mockSession();
     await renderRouter(routes);
 
+    expect(screen.queryByText("Signing in comes later.")).toBeNull();
+    expect(screen.queryByText("Videos will show up here.")).toBeNull();
+});
+
+test("opens sign in without a session", async () => {
+    mockSession(null);
+    await renderRouter(routes);
+
+    expect(screen.getByText("Signing in comes later.")).toBeOnTheScreen();
+});
+
+test("keeps the tabs closed to a signed out deep link", async () => {
+    mockSession(null);
+    await renderRouter(routes, { initialUrl: "/profile" });
+
+    expect(screen.queryByText("Your profile comes later.")).toBeNull();
+    expect(screen.getByText("Signing in comes later.")).toBeOnTheScreen();
+});
+
+test("follows the session as it changes", async () => {
+    mockSession(null);
+    await renderRouter(routes);
+
+    await act(() => emit(session));
     expect(screen.getByText("Videos will show up here.")).toBeOnTheScreen();
+
+    await act(() => emit(null));
+    expect(screen.getByText("Signing in comes later.")).toBeOnTheScreen();
+});
+
+test("stops listening when the app unmounts", async () => {
+    mockSession(null);
+    const { unmount } = await renderRouter(routes);
+
+    expect(unsubscribe).not.toHaveBeenCalled();
+    await unmount();
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+});
+
+test("switches tabs", async () => {
+    mockSession(session);
+    await renderRouter(routes);
 
     await fireEvent.press(screen.getByRole("button", { name: /Profile/ }));
 
@@ -31,6 +104,8 @@ test("opens on the home tab and switches tabs", async () => {
 });
 
 test("lets any screen show a toast", async () => {
+    mockSession(session);
+
     function ToastScreen() {
         const toast = useToast();
 
