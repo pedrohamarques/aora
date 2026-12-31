@@ -18,6 +18,7 @@ import OnboardingScreen from "@/app/onboarding";
 import SignInScreen from "@/app/sign-in";
 import SignUpScreen from "@/app/sign-up";
 import * as authService from "@/features/auth/auth-service";
+import * as videosService from "@/features/videos/videos-service";
 import { getNavigationTheme } from "@/lib/navigation-theme";
 import { queryClient } from "@/lib/query-client";
 
@@ -42,6 +43,11 @@ let emit: (session: Session | null) => void;
 
 /** Starts with the given session, or still reading it when there is none. */
 function mockSession(initial?: Session | null) {
+    jest.spyOn(videosService, "listFeed").mockResolvedValue({
+        videos: [],
+        next: null,
+    });
+    jest.spyOn(videosService, "listLatestVideos").mockResolvedValue([]);
     jest.spyOn(authService, "onSessionChange").mockImplementation(listener => {
         emit = listener;
 
@@ -63,7 +69,7 @@ test("shows no screen while the session is read", async () => {
     await renderRouter(routes);
 
     expect(screen.queryByRole("button", createButton)).toBeNull();
-    expect(screen.queryByText("Videos will show up here.")).toBeNull();
+    expect(screen.queryByText("No videos yet.")).toBeNull();
 });
 
 test("opens onboarding without a session", async () => {
@@ -111,7 +117,7 @@ test("follows the session as it changes", async () => {
     await renderRouter(routes);
 
     await act(() => emit(session));
-    expect(screen.getByText("Videos will show up here.")).toBeOnTheScreen();
+    expect(await screen.findByText("No videos yet.")).toBeOnTheScreen();
 
     await act(() => emit(null));
     expect(screen).toHavePathname("/onboarding");
