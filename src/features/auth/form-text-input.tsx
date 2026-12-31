@@ -17,7 +17,6 @@ type FormTextInputProps<Values extends FieldValues> = Omit<
     name: Path<Values>;
 };
 
-/** A `TextInput` that holds one field of a form and shows what is wrong in it. */
 export function FormTextInput<Values extends FieldValues>({
     control,
     name,
@@ -31,7 +30,6 @@ export function FormTextInput<Values extends FieldValues>({
     return (
         <TextInput
             {...props}
-            // Lets the form move the focus here.
             ref={ref}
             value={value}
             onChangeText={onChange}

@@ -11,7 +11,6 @@ const MESSAGES: Record<string, string> = {
         "Too many emails were sent. Wait a while and try again.",
 };
 
-/** What to tell the user when signing in or up fails. */
 export function getAuthErrorMessage(error: unknown) {
     if (isAuthError(error)) {
         // Auth hides why the database refused a new account, and sends no code.

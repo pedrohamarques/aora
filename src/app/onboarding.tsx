@@ -6,7 +6,6 @@ import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-/** The first screen without a session. The artwork comes later. */
 export default function OnboardingScreen() {
     const theme = useTheme();
     const router = useRouter();
@@ -17,7 +16,6 @@ export default function OnboardingScreen() {
                 styles.container,
                 { backgroundColor: theme.background.default },
             ]}>
-            {/* Scrolls when large text does not fit. */}
             <ScrollView contentContainerStyle={styles.content}>
                 <Stack padding={16} gap={32}>
                     <Stack gap={16}>

@@ -10,7 +10,6 @@ function font({ fontFamily }: { fontFamily: string }) {
     return { fontFamily } as NavigationFont;
 }
 
-/** The Astro colors and fonts, for the headers and tab bar of Expo Router. */
 export function getNavigationTheme(
     theme: Theme,
     dark: boolean,
