@@ -82,6 +82,10 @@ function Navigation({ signedIn }: { signedIn: boolean }) {
                             name='sign-in'
                             options={{ title: "Sign in" }}
                         />
+                        <Stack.Screen
+                            name='sign-up'
+                            options={{ title: "Sign up" }}
+                        />
                     </Stack.Protected>
                 </Stack>
                 <StatusBar style='auto' />
