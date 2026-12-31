@@ -9,6 +9,9 @@ from pg_class
 where relnamespace = 'public'::regnamespace and relkind = 'r'
 order by relname;
 
+-- Start from an empty database, whatever the seed holds. The transaction is rolled back.
+delete from auth.users;
+
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@example.com', '{"username": "  Ana  "}'),
   ('00000000-0000-0000-0000-00000000000b', 'bia@example.com', '{"username": "Bia"}');
