@@ -80,6 +80,7 @@ test("opens onboarding without a session", async () => {
     await renderRouter(routes);
 
     expect(screen).toHavePathname("/onboarding");
+    expect(screen.getByLabelText("aora")).toBeOnTheScreen();
 });
 
 test("keeps the tabs closed to a signed out deep link", async () => {
