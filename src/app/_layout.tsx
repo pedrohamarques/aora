@@ -4,6 +4,7 @@ import {
 } from "@pedrohalmeida/astro-native/ThemeProvider";
 import { ToastProvider } from "@pedrohalmeida/astro-native/Toast";
 import { sizes } from "@pedrohalmeida/astro-tokens/native";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack, ThemeProvider as NavigationThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -15,14 +16,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "@/features/auth/auth-provider";
 import { fonts } from "@/lib/fonts";
 import { getNavigationTheme } from "@/lib/navigation-theme";
+import { queryClient } from "@/lib/query-client";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
     return (
-        <AuthProvider>
-            <App />
-        </AuthProvider>
+        <QueryClientProvider client={queryClient}>
+            <AuthProvider>
+                <App />
+            </AuthProvider>
+        </QueryClientProvider>
     );
 }
 
@@ -38,6 +42,13 @@ function App() {
             SplashScreen.hide();
         }
     }, [ready]);
+
+    // The next account must not see what the last one loaded.
+    useEffect(() => {
+        if (status === "signedOut") {
+            queryClient.clear();
+        }
+    }, [status]);
 
     if (!ready) {
         return null;
