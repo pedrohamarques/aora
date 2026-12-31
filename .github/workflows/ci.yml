@@ -36,3 +36,6 @@ jobs:
             # Only the services the migrations, seed data and tests need.
             - run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,postgres-meta,mailpit
             - run: npm run test:db
+            # The committed types must match the migrations.
+            - run: npm run types:db
+            - run: git diff --exit-code src/types/database.ts
