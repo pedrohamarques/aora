@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(26);
 
 select ok(relrowsecurity, format('RLS is enabled on %s', relname))
 from pg_class
@@ -37,7 +37,12 @@ select throws_ok(
 
 insert into public.videos (id, creator_id, title, prompt, video_path, thumbnail_path) values
   ('00000000-0000-0000-0000-0000000000bb', '00000000-0000-0000-0000-00000000000b',
-   'Bia video', 'A prompt long enough', 'bia/video.mp4', 'bia/thumb.png');
+   'Bia video', 'A prompt long enough', '00000000-0000-0000-0000-00000000000b/video.mp4', '00000000-0000-0000-0000-00000000000b/thumb.png');
+
+-- The files Ana's videos point to.
+insert into storage.objects (bucket_id, name) values
+  ('videos', '00000000-0000-0000-0000-00000000000a/video.mp4'),
+  ('thumbnails', '00000000-0000-0000-0000-00000000000a/thumb.png');
 
 -- Signed out
 set local role anon;
@@ -54,8 +59,50 @@ select is((select count(*) from public.videos), 1::bigint, 'signed-in users can 
 
 select lives_ok(
   $$insert into public.videos (title, prompt, video_path, thumbnail_path)
-    values ('Ana video', 'A prompt long enough', 'ana/video.mp4', 'ana/thumb.png')$$,
+    values ('Ana video', 'A prompt long enough', '00000000-0000-0000-0000-00000000000a/video.mp4', '00000000-0000-0000-0000-00000000000a/thumb.png')$$,
   'users can add their own videos'
+);
+
+select throws_ok(
+  $$insert into public.videos (title, prompt, video_path, thumbnail_path)
+    values ('Copied', 'A prompt long enough', '00000000-0000-0000-0000-00000000000b/video.mp4', '00000000-0000-0000-0000-00000000000a/thumb.png')$$,
+  '42501', null,
+  'users cannot point a video at the files of others'
+);
+
+select throws_ok(
+  $$insert into public.videos (title, prompt, video_path, thumbnail_path)
+    values ('Missing', 'A prompt long enough', '00000000-0000-0000-0000-00000000000a/missing.mp4', '00000000-0000-0000-0000-00000000000a/thumb.png')$$,
+  '42501', null,
+  'users cannot add a video without its files'
+);
+
+select throws_ok(
+  $$update public.videos set thumbnail_path = '00000000-0000-0000-0000-00000000000a/missing.png'
+    where creator_id = '00000000-0000-0000-0000-00000000000a'$$,
+  '42501', null,
+  'users cannot point a video at a file that is not there'
+);
+
+select throws_ok(
+  $$insert into public.videos (title, prompt, video_path, thumbnail_path)
+    values (repeat('t', 101), 'A prompt long enough', '00000000-0000-0000-0000-00000000000a/video.mp4', '00000000-0000-0000-0000-00000000000a/thumb.png')$$,
+  '23514', null,
+  'titles have a maximum length'
+);
+
+select throws_ok(
+  $$insert into public.videos (title, prompt, video_path, thumbnail_path)
+    values ('Long', repeat('p', 2001), '00000000-0000-0000-0000-00000000000a/video.mp4', '00000000-0000-0000-0000-00000000000a/thumb.png')$$,
+  '23514', null,
+  'prompts have a maximum length'
+);
+
+select throws_ok(
+  $$update public.profiles set username = repeat('u', 31)
+    where id = '00000000-0000-0000-0000-00000000000a'$$,
+  '23514', null,
+  'usernames have a maximum length'
 );
 
 select throws_ok(

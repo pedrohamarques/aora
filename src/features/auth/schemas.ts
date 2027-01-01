@@ -2,6 +2,7 @@ import { z } from "zod";
 
 // The same limits as the backend, so most mistakes are caught before a request.
 const MIN_USERNAME = 3;
+const MAX_USERNAME = 30;
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 72;
 
@@ -21,6 +22,10 @@ export const signUpSchema = z.object({
         .refine(
             value => [...value].length >= MIN_USERNAME,
             `Use at least ${MIN_USERNAME} characters.`,
+        )
+        .refine(
+            value => [...value].length <= MAX_USERNAME,
+            `Use at most ${MAX_USERNAME} characters.`,
         ),
     email,
     password: z

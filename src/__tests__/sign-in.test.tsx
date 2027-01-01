@@ -1,6 +1,11 @@
 import { ThemeProvider } from "@pedrohalmeida/astro-native/ThemeProvider";
 import { AuthError } from "@supabase/supabase-js";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import {
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from "@testing-library/react-native";
 
 import * as authService from "@/features/auth/auth-service";
 import { SignInForm } from "@/features/auth/sign-in-form";
@@ -34,4 +39,23 @@ test("keeps the form after wrong credentials", async () => {
         password: "short",
     });
     expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
+});
+
+test("signs in from the keyboard", async () => {
+    const signIn = jest.spyOn(authService, "signIn").mockResolvedValue();
+    await render(
+        <ThemeProvider>
+            <SignInForm />
+        </ThemeProvider>,
+    );
+
+    await fireEvent.changeText(
+        screen.getByLabelText("Email"),
+        "ana@example.com",
+    );
+    await fireEvent(screen.getByLabelText("Email"), "submitEditing");
+    await fireEvent.changeText(screen.getByLabelText("Password"), "secret");
+    await fireEvent(screen.getByLabelText("Password"), "submitEditing");
+
+    await waitFor(() => expect(signIn).toHaveBeenCalledTimes(1));
 });

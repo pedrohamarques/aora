@@ -73,6 +73,7 @@ The seed data has two users, `ana@example.com` and `bia@example.com`, with the p
 | `npm run lint`         | ESLint                                        |
 | `npm run format:check` | Prettier, without writing (`format` to write) |
 | `npm run typecheck`    | TypeScript                                    |
+| `npm run types:routes` | Route path types, for `typecheck` to check    |
 | `npm test`             | App tests (Jest)                              |
 | `npm run test:db`      | Database tests; needs the local backend       |
 

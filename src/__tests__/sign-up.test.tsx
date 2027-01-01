@@ -108,3 +108,15 @@ test("shows why it failed and can be sent again", async () => {
     await waitFor(() => expect(signUp).toHaveBeenCalledTimes(2));
     expect(screen.queryByText(/That username may be taken/)).toBeNull();
 });
+
+test("signs up from the keyboard", async () => {
+    const signUp = mockSignUp();
+    await renderForm();
+
+    await fill(valid);
+    await fireEvent(screen.getByLabelText("Username"), "submitEditing");
+    await fireEvent(screen.getByLabelText("Email"), "submitEditing");
+    await fireEvent(screen.getByLabelText("Password"), "submitEditing");
+
+    await waitFor(() => expect(signUp).toHaveBeenCalledTimes(1));
+});

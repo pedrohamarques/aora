@@ -61,6 +61,7 @@
         "format": "prettier . --write",
         "format:check": "prettier . --check",
         "typecheck": "tsc --noEmit",
+        "types:routes": "expo customize tsconfig.json",
         "test": "jest",
         "test:db": "supabase test db",
         "test:e2e": "maestro test .maestro",

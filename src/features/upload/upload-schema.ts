@@ -52,21 +52,25 @@ function file({
 }
 
 // Counted as the database does, where an emoji is one character.
-function text(min: number) {
+function text(min: number, max: number) {
     return z
         .string()
         .trim()
         .refine(
             value => [...value].length >= min,
             `Use at least ${min} characters.`,
+        )
+        .refine(
+            value => [...value].length <= max,
+            `Use at most ${max} characters.`,
         );
 }
 
 export const uploadSchema = z.object({
-    title: text(3),
+    title: text(3, 100),
     video: file(FILE_RULES.video),
     thumbnail: file(FILE_RULES.thumbnail),
-    prompt: text(10),
+    prompt: text(10, 2000),
 });
 
 export type UploadValues = z.infer<typeof uploadSchema>;
