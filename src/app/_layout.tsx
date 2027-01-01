@@ -1,9 +1,13 @@
+// First, so that a failure while the app starts is reported too.
+import "@/lib/sentry";
+
 import {
     ThemeProvider,
     useTheme,
 } from "@pedrohalmeida/astro-native/ThemeProvider";
 import { ToastProvider } from "@pedrohalmeida/astro-native/Toast";
 import { sizes } from "@pedrohalmeida/astro-tokens/native";
+import * as Sentry from "@sentry/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack, ThemeProvider as NavigationThemeProvider } from "expo-router";
@@ -20,7 +24,7 @@ import { queryClient } from "@/lib/query-client";
 
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+function RootLayout() {
     return (
         <QueryClientProvider client={queryClient}>
             <AuthProvider>
@@ -30,9 +34,13 @@ export default function RootLayout() {
     );
 }
 
+export default Sentry.wrap(RootLayout);
+
 function App() {
     const [loaded, error] = useFonts(fonts);
-    const { status } = useAuth();
+    const auth = useAuth();
+    const { status } = auth;
+    const userId = auth.status === "signedIn" ? auth.session.user.id : null;
     // A font that fails to load must not leave the app on the splash screen.
     // The splash also covers reading the session, so no screen flashes by.
     const ready = (loaded || error !== null) && status !== "loading";
@@ -42,6 +50,11 @@ function App() {
             SplashScreen.hide();
         }
     }, [ready]);
+
+    // Tells apart the users an error reaches, by id alone.
+    useEffect(() => {
+        Sentry.setUser(userId === null ? null : { id: userId });
+    }, [userId]);
 
     // The next account must not see what the last one loaded.
     useEffect(() => {
