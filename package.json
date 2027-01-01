@@ -7,6 +7,7 @@
         "@pedrohalmeida/astro-native": "^1.1.1",
         "@pedrohalmeida/astro-tokens": "^0.4.0",
         "@react-native-community/slider": "5.2.1",
+        "@sentry/react-native": "~8.41.0",
         "@supabase/supabase-js": "^2.121.0",
         "@tanstack/react-query": "^5.109.0",
         "expo": "~58.1.5",
@@ -73,12 +74,19 @@
     "jest": {
         "preset": "jest-expo",
         "transformIgnorePatterns": [
-            "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|@pedrohalmeida|react-navigation|@react-navigation|standard-navigation))",
+            "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|@pedrohalmeida|@sentry|react-navigation|@react-navigation|standard-navigation))",
             "/node_modules/react-native-reanimated/plugin/",
             "/node_modules/@react-native/babel-preset/"
         ],
         "setupFiles": [
             "<rootDir>/jest.setup.js"
         ]
+    },
+    "expo": {
+        "install": {
+            "exclude": [
+                "@sentry/react-native"
+            ]
+        }
     }
 }

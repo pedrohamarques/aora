@@ -4,10 +4,14 @@ import { Button } from "@pedrohalmeida/astro-native/Button";
 import { Stack } from "@pedrohalmeida/astro-native/Stack";
 import { useForm } from "react-hook-form";
 
-import { getAuthErrorMessage } from "@/features/auth/auth-error";
+import {
+    getAuthErrorMessage,
+    isExpectedAuthError,
+} from "@/features/auth/auth-error";
 import { signIn } from "@/features/auth/auth-service";
 import { FormTextInput } from "@/features/auth/form-text-input";
 import { signInSchema, type SignInValues } from "@/features/auth/schemas";
+import { reportError } from "@/lib/report-error";
 
 export function SignInForm() {
     const {
@@ -27,6 +31,10 @@ export function SignInForm() {
         try {
             await signIn(values);
         } catch (error) {
+            if (!isExpectedAuthError(error)) {
+                reportError(error);
+            }
+
             setError("root", { message: getAuthErrorMessage(error) });
         }
     });

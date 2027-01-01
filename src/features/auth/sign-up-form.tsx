@@ -4,10 +4,14 @@ import { Button } from "@pedrohalmeida/astro-native/Button";
 import { Stack } from "@pedrohalmeida/astro-native/Stack";
 import { useForm } from "react-hook-form";
 
-import { getAuthErrorMessage } from "@/features/auth/auth-error";
+import {
+    getAuthErrorMessage,
+    isExpectedAuthError,
+} from "@/features/auth/auth-error";
 import { signUp } from "@/features/auth/auth-service";
 import { FormTextInput } from "@/features/auth/form-text-input";
 import { signUpSchema, type SignUpValues } from "@/features/auth/schemas";
+import { reportError } from "@/lib/report-error";
 
 type SignUpFormProps = {
     /** The account exists, but its email has to be confirmed before signing in. */
@@ -36,6 +40,10 @@ export function SignUpForm({ onConfirmationNeeded }: SignUpFormProps) {
                 onConfirmationNeeded(values.email);
             }
         } catch (error) {
+            if (!isExpectedAuthError(error)) {
+                reportError(error);
+            }
+
             setError("root", { message: getAuthErrorMessage(error) });
         }
     });

@@ -9,6 +9,7 @@ import { type Control, useController } from "react-hook-form";
 
 import { type FileKind, pickFile } from "@/features/upload/pick-file";
 import type { UploadValues } from "@/features/upload/upload-schema";
+import { reportError } from "@/lib/report-error";
 
 type FileFieldProps = {
     control: Control<UploadValues>;
@@ -47,7 +48,8 @@ export function FileField({
                 // Says at once when the file cannot be used.
                 onBlur();
             }
-        } catch {
+        } catch (error) {
+            reportError(error);
             toast.show({
                 message: `Could not open the ${label}.`,
                 intent: "danger",

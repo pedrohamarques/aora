@@ -2,7 +2,10 @@ import { Banner } from "@pedrohalmeida/astro-native/Banner";
 import { Spinner } from "@pedrohalmeida/astro-native/Spinner";
 import { useEvent, useEventListener } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
+
+import { reportError } from "@/lib/report-error";
 
 type VideoPlayerProps = {
     url: string;
@@ -13,10 +16,16 @@ type VideoPlayerProps = {
 /** Plays a video from the start, as soon as it is shown. */
 export function VideoPlayer({ url, onEnd, onRetry }: VideoPlayerProps) {
     const player = useVideoPlayer(url, created => created.play());
-    const { status } = useEvent(player, "statusChange", {
+    const { status, error } = useEvent(player, "statusChange", {
         status: player.status,
     });
     useEventListener(player, "playToEnd", onEnd);
+
+    useEffect(() => {
+        if (status === "error") {
+            reportError(new Error(`Playback failed: ${error?.message}`));
+        }
+    }, [status, error]);
 
     if (status === "error") {
         return (
