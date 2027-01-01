@@ -5,6 +5,7 @@ env:
     PASSWORD: ${PASSWORD || "password123"}
 ---
 # Puts a video and a thumbnail in the device's library.
+# The video is long, so a slow device still sees the player before it ends.
 - addMedia:
       - "media/bars.mp4"
       - "media/bars.jpg"
