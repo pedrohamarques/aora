@@ -6,6 +6,9 @@ import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Logo } from "@/components/logo";
+import { OnboardingArt } from "@/components/onboarding-art";
+
 export default function OnboardingScreen() {
     const theme = useTheme();
     const router = useRouter();
@@ -18,6 +21,10 @@ export default function OnboardingScreen() {
             ]}>
             <ScrollView contentContainerStyle={styles.content}>
                 <Stack padding={16} gap={32}>
+                    <Stack align='center'>
+                        <Logo size={64} />
+                    </Stack>
+                    <OnboardingArt />
                     <Stack gap={16}>
                         <Text variant='headingLarge' align='center'>
                             Discover endless possibilities with aora

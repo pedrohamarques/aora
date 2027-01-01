@@ -14,9 +14,8 @@
         "android": {
             "package": "com.pedro.aora",
             "adaptiveIcon": {
-                "backgroundColor": "#E6F4FE",
+                "backgroundColor": "#2f70dc",
                 "foregroundImage": "./assets/android-icon-foreground.png",
-                "backgroundImage": "./assets/android-icon-background.png",
                 "monochromeImage": "./assets/android-icon-monochrome.png"
             },
             "predictiveBackGestureEnabled": false
@@ -27,7 +26,7 @@
                 "expo-splash-screen",
                 {
                     "image": "./assets/splash-icon.png",
-                    "imageWidth": 76,
+                    "imageWidth": 160,
                     "backgroundColor": "#2f70dc",
                     "dark": {
                         "backgroundColor": "#1e2228"
