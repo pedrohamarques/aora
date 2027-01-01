@@ -52,9 +52,10 @@ export function FileField({
                 message: `Could not open the ${label}.`,
                 intent: "danger",
             });
-        } finally {
-            onPickingChange(false);
         }
+
+        // Not in a `finally`, which the React Compiler cannot handle yet.
+        onPickingChange(false);
     }
 
     return (

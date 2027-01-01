@@ -15,9 +15,10 @@ export function useSignOut() {
             await signOut();
         } catch {
             toast.show({ message: "Could not sign out.", intent: "danger" });
-        } finally {
-            setSigningOut(false);
         }
+
+        // Not in a `finally`, which the React Compiler cannot handle yet.
+        setSigningOut(false);
     }
 
     return { signingOut, signOut: run };
