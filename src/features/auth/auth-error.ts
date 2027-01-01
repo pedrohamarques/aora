@@ -11,6 +11,15 @@ const MESSAGES: Record<string, string> = {
         "Too many emails were sent. Wait a while and try again.",
 };
 
+/** Whether the error comes from what was typed, and not from a fault. */
+export function isExpectedAuthError(error: unknown) {
+    return (
+        isAuthError(error) &&
+        (error.message === "Database error saving new user" ||
+            (error.code !== undefined && Object.hasOwn(MESSAGES, error.code)))
+    );
+}
+
 export function getAuthErrorMessage(error: unknown) {
     if (isAuthError(error)) {
         // Auth hides why the database refused a new account, and sends no code.

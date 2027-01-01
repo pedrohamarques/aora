@@ -2,6 +2,7 @@ import { useToast } from "@pedrohalmeida/astro-native/Toast";
 import { useState } from "react";
 
 import { signOut } from "@/features/auth/auth-service";
+import { reportError } from "@/lib/report-error";
 
 export function useSignOut() {
     const toast = useToast();
@@ -13,7 +14,8 @@ export function useSignOut() {
 
         try {
             await signOut();
-        } catch {
+        } catch (error) {
+            reportError(error);
             toast.show({ message: "Could not sign out.", intent: "danger" });
         }
 
