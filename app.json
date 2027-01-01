@@ -3,56 +3,61 @@
         "name": "aora",
         "slug": "aora",
         "version": "1.0.0",
+        "scheme": "aora",
         "orientation": "portrait",
         "icon": "./assets/icon.png",
-        "userInterfaceStyle": "light",
-        "splash": {
-            "image": "./assets/splash.png",
-            "resizeMode": "contain",
-            "backgroundColor": "#ffffff"
-        },
+        "userInterfaceStyle": "automatic",
         "ios": {
             "supportsTablet": true,
-            "package": "com.pedro.aora"
+            "bundleIdentifier": "com.pedro.aora"
         },
         "android": {
+            "package": "com.pedro.aora",
             "adaptiveIcon": {
-                "foregroundImage": "./assets/adaptive-icon.png",
-                "backgroundColor": "#ffffff"
-            }
-        },
-        "web": {
-            "favicon": "./assets/favicon.png"
+                "backgroundColor": "#2f70dc",
+                "foregroundImage": "./assets/android-icon-foreground.png",
+                "monochromeImage": "./assets/android-icon-monochrome.png"
+            },
+            "predictiveBackGestureEnabled": false
         },
         "plugins": [
+            "expo-router",
             [
-                "expo-font",
+                "expo-splash-screen",
                 {
-                    "fonts": [
-                        "./src/assets/fonts/Poppins-Black.ttf",
-                        "./src/assets/fonts/Poppins-Bold.ttf",
-                        "./src/assets/fonts/Poppins-ExtraBold.ttf",
-                        "./src/assets/fonts/Poppins-Light.ttf",
-                        "./src/assets/fonts/Poppins-ExtraLight.ttf",
-                        "./src/assets/fonts/Poppins-Medium.ttf",
-                        "./src/assets/fonts/Poppins-Regular.ttf",
-                        "./src/assets/fonts/Poppins-SemiBold.ttf",
-                        "./src/assets/fonts/Poppins-Thin.ttf"
-                    ]
+                    "image": "./assets/splash-icon.png",
+                    "imageWidth": 160,
+                    "backgroundColor": "#2f70dc",
+                    "dark": {
+                        "backgroundColor": "#1e2228"
+                    }
                 }
             ],
+            "expo-font",
+            "expo-asset",
+            "expo-sqlite",
+            "expo-image",
             [
-                "expo-av",
+                "expo-image-picker",
                 {
-                    "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone."
+                    "photosPermission": "aora needs your library to upload videos and thumbnails.",
+                    "cameraPermission": false,
+                    "microphonePermission": false
                 }
             ],
+            "expo-video",
             [
-                "expo-document-picker",
+                "@sentry/react-native/expo",
                 {
-                    "iCloudContainerEnvironment": "Production"
+                    "url": "https://sentry.io/",
+                    "project": "aora",
+                    "organization": "pedro-almeida-tg"
                 }
             ]
-        ]
+        ],
+        "experiments": {
+            "typedRoutes": true,
+            "reactCompiler": true
+        }
     }
 }

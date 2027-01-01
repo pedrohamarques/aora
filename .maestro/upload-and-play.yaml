@@ -1,0 +1,121 @@
+# Signs in, uploads a video and plays it. See "End-to-end test" in the README.
+appId: com.pedro.aora
+env:
+    EMAIL: ${EMAIL || "ana@example.com"}
+    PASSWORD: ${PASSWORD || "password123"}
+---
+# Puts a video and a thumbnail in the device's library.
+# The video is long, so a slow device still sees the player before it ends.
+- addMedia:
+      - "media/bars.mp4"
+      - "media/bars.jpg"
+# A title of its own, so an earlier run's video is never taken for this one.
+- evalScript: ${output.title = "Maestro " + Date.now()}
+- launchApp:
+      clearState: true
+
+# Sign in
+- tapOn: "Sign in"
+- tapOn:
+      id: "sign-in-email"
+- inputText: ${EMAIL}
+- tapOn:
+      id: "sign-in-password"
+- inputText: ${PASSWORD}
+- pressKey: Enter
+
+# Upload
+- extendedWaitUntil:
+      visible:
+          id: "tab-upload"
+      timeout: 30000
+# A tap sent while Home is still loading can be lost, so it is sent again.
+- retry:
+      maxRetries: 3
+      commands:
+          - tapOn:
+                id: "tab-upload"
+          - extendedWaitUntil:
+                visible:
+                    id: "upload-title"
+                timeout: 5000
+- tapOn:
+      id: "upload-title"
+- inputText: ${output.title}
+- hideKeyboard
+
+# The pickers belong to the system, and name their items differently.
+- tapOn: "Choose video"
+- runFlow:
+      when:
+          platform: Android
+      commands:
+          - tapOn:
+                text: "Video taken on.*"
+                index: 0
+          # Some versions of the picker wait for a confirmation.
+          - tapOn:
+                text: "Done"
+                optional: true
+- runFlow:
+      when:
+          platform: iOS
+      commands:
+          - tapOn:
+                text: "Video, .*"
+                index: 0
+- extendedWaitUntil:
+      visible: "Video chosen.*"
+      timeout: 60000
+
+- scrollUntilVisible:
+      element: "Choose thumbnail"
+- tapOn: "Choose thumbnail"
+- runFlow:
+      when:
+          platform: Android
+      commands:
+          - tapOn:
+                text: "Photo taken on.*"
+                index: 0
+          # Some versions of the picker wait for a confirmation.
+          - tapOn:
+                text: "Done"
+                optional: true
+- runFlow:
+      when:
+          platform: iOS
+      commands:
+          - tapOn:
+                text: "Photo, .*"
+                index: 0
+- extendedWaitUntil:
+      visible: "Change thumbnail"
+      timeout: 60000
+
+- scrollUntilVisible:
+      element:
+          id: "upload-prompt"
+- tapOn:
+      id: "upload-prompt"
+- inputText: "A video uploaded by the end-to-end test"
+- hideKeyboard
+- scrollUntilVisible:
+      element:
+          id: "upload-submit"
+- tapOn:
+      id: "upload-submit"
+
+# Playback: the app returns to Home, with the new video first.
+- extendedWaitUntil:
+      visible: "Play ${output.title}"
+      timeout: 60000
+- tapOn:
+      text: "Play ${output.title}"
+      index: 0
+- assertVisible:
+      id: "video-player"
+- extendedWaitUntil:
+      notVisible: "Loading"
+      timeout: 30000
+- assertNotVisible: "This video could not be played."
