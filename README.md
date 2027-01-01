@@ -1,6 +1,46 @@
 # aora
 
-A video sharing app built with Expo and Supabase.
+A video sharing app for Android and iOS, built with Expo and Supabase. Signed-in users upload short videos, each with a thumbnail and the AI prompt that made it, and watch what others share.
+
+This is a study project and is not published to any app store. It is a rebuild of an earlier Expo SDK 51 app, kept under the `legacy-expo51` tag.
+
+## Features
+
+- Sign up, sign in and sign out with email and password
+- Home feed with the latest videos, pagination and pull to refresh
+- Search by title
+- Video and thumbnail upload, with progress
+- A profile with your own videos
+- Light and dark themes, following the system
+
+It has been run on an Android emulator, not yet on iOS.
+
+## Built with
+
+| Area            | Choice                                                             |
+| --------------- | ------------------------------------------------------------------ |
+| App             | Expo SDK 58, React Native, TypeScript, Expo Router, React Compiler |
+| Design system   | `@pedrohalmeida/astro-native` and `@pedrohalmeida/astro-tokens`    |
+| Data and forms  | TanStack Query, React Hook Form, Zod                               |
+| Backend         | Supabase: Auth, Postgres with Row Level Security, Storage          |
+| Quality         | Jest, React Native Testing Library, pgTAP, Maestro, GitHub Actions |
+| Error reporting | Sentry                                                             |
+
+## Project structure
+
+```
+src/
+  app/          # Expo Router screens
+  features/     # auth, videos, upload, profile
+  components/   # shared UI
+  lib/          # Supabase client, query client, env validation, error reporting
+  types/        # generated database types
+  __tests__/    # app tests
+supabase/       # migrations, database tests, seed data
+.maestro/       # end-to-end test
+```
+
+Screens compose, hooks hold state and services talk to the backend.
 
 ## Requirements
 
@@ -13,10 +53,10 @@ A video sharing app built with Expo and Supabase.
 ```bash
 npm ci
 npx supabase start   # local backend, with seed data
-npm start            # Metro; then open the app on a device or emulator
+npm run android      # or ios; installs the app and starts Metro
 ```
 
-Before `npm start`, copy `.env.example` to `.env` and fill in the two values; the app stops at startup without them. For the local backend, `npx supabase status` prints the publishable key. The URL depends on where the app runs:
+Before the last command, copy `.env.example` to `.env` and fill in the two values; the app stops at startup without them. For the local backend, `npx supabase status` prints the publishable key. The URL depends on where the app runs:
 
 | Where            | `EXPO_PUBLIC_SUPABASE_URL`             |
 | ---------------- | -------------------------------------- |
