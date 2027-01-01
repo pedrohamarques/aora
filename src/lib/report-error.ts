@@ -1,8 +1,11 @@
 import * as Sentry from "@sentry/react-native";
 import { isAuthError } from "@supabase/supabase-js";
 
-// What fetch says without a connection. supabase-js keeps it in the message.
-const OFFLINE = "Network request failed";
+// What a request says when no response came: Expo's fetch, React Native's, and
+// the native upload task. supabase-js keeps it in the message. A wrong server
+// address or certificate reads the same, and is left out too.
+const NO_RESPONSE =
+    /fetch failed:|Network request failed|Unable to upload a file: (?!File does not exist)/;
 
 // Supabase returns database errors as plain objects, which Sentry would group
 // together under one unreadable title.
@@ -27,7 +30,7 @@ export function reportError(error: unknown) {
 
     // Being offline is not a fault in the app.
     if (
-        reported.message.includes(OFFLINE) ||
+        NO_RESPONSE.test(reported.message) ||
         (isAuthError(error) && error.status === 0)
     ) {
         return;

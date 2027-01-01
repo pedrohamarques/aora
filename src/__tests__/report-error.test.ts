@@ -37,12 +37,20 @@ test("turns a database error into an error grouped by its message", () => {
 });
 
 test.each([
-    ["a query", { message: "TypeError: Network request failed", code: "" }],
+    ["a query", { message: "Error: fetch failed: Unable to resolve host" }],
+    ["React Native's fetch", new TypeError("Network request failed")],
+    ["an upload", new Error("Unable to upload a file: Failed to connect")],
     ["sign in", new AuthRetryableFetchError("Failed to fetch", 0)],
 ])("ignores being offline during %s", (_, error) => {
     reportError(error);
 
     expect(captureException).not.toHaveBeenCalled();
+});
+
+test("reports an upload of a file that is gone", () => {
+    reportError(new Error("Unable to upload a file: File does not exist"));
+
+    expect(captureException).toHaveBeenCalled();
 });
 
 test("reports a failed query", async () => {
