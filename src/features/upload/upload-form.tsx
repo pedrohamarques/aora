@@ -62,6 +62,7 @@ export function UploadForm({ onUploaded }: { onUploaded: () => void }) {
                 control={control}
                 name='title'
                 label='Title'
+                testID='upload-title'
                 disabled={uploading}
             />
             <FileField
@@ -86,6 +87,7 @@ export function UploadForm({ onUploaded }: { onUploaded: () => void }) {
                 control={control}
                 name='prompt'
                 label='AI prompt'
+                testID='upload-prompt'
                 helperText='The prompt that made the video.'
                 disabled={uploading}
                 multiline
@@ -98,6 +100,7 @@ export function UploadForm({ onUploaded }: { onUploaded: () => void }) {
                 />
             )}
             <Button
+                testID='upload-submit'
                 fill
                 loading={uploading}
                 disabled={picking !== null}

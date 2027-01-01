@@ -40,6 +40,7 @@ export function SignInForm() {
                 control={control}
                 name='email'
                 label='Email'
+                testID='sign-in-email'
                 keyboardType='email-address'
                 autoCapitalize='none'
                 autoCorrect={false}
@@ -53,6 +54,7 @@ export function SignInForm() {
                 control={control}
                 name='password'
                 label='Password'
+                testID='sign-in-password'
                 password
                 autoCapitalize='none'
                 autoComplete='current-password'

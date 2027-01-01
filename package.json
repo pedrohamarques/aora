@@ -59,6 +59,7 @@
         "typecheck": "tsc --noEmit",
         "test": "jest",
         "test:db": "supabase test db",
+        "test:e2e": "maestro test .maestro",
         "types:db": "supabase gen types typescript --local --schema public > src/types/database.ts",
         "prepare": "husky"
     },

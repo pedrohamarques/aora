@@ -1,0 +1,104 @@
+# Signs in, uploads a video and plays it. See "End-to-end test" in the README.
+appId: com.pedro.aora
+env:
+    EMAIL: ${EMAIL || "ana@example.com"}
+    PASSWORD: ${PASSWORD || "password123"}
+---
+# Puts a video and a thumbnail in the device's library.
+- addMedia:
+      - "../supabase/seed-files/videos/11111111-1111-1111-1111-111111111111/bars.mp4"
+      - "../supabase/seed-files/thumbnails/11111111-1111-1111-1111-111111111111/bars.jpg"
+# A title of its own, so an earlier run's video is never taken for this one.
+- evalScript: ${output.title = "Maestro " + Date.now()}
+- launchApp:
+      clearState: true
+
+# Sign in
+- tapOn: "Sign in"
+- tapOn:
+      id: "sign-in-email"
+- inputText: ${EMAIL}
+- tapOn:
+      id: "sign-in-password"
+- inputText: ${PASSWORD}
+- pressKey: Enter
+
+# Upload
+- extendedWaitUntil:
+      visible:
+          id: "tab-upload"
+      timeout: 30000
+- tapOn:
+      id: "tab-upload"
+- tapOn:
+      id: "upload-title"
+- inputText: ${output.title}
+- hideKeyboard
+
+# The pickers belong to the system, and name their items differently.
+- tapOn: "Choose video"
+- runFlow:
+      when:
+          platform: Android
+      commands:
+          - tapOn:
+                text: "Video taken on.*"
+                index: 0
+- runFlow:
+      when:
+          platform: iOS
+      commands:
+          - tapOn:
+                text: "Video, .*"
+                index: 0
+- extendedWaitUntil:
+      visible: "Video chosen.*"
+      timeout: 60000
+
+- scrollUntilVisible:
+      element: "Choose thumbnail"
+- tapOn: "Choose thumbnail"
+- runFlow:
+      when:
+          platform: Android
+      commands:
+          - tapOn:
+                text: "Photo taken on.*"
+                index: 0
+- runFlow:
+      when:
+          platform: iOS
+      commands:
+          - tapOn:
+                text: "Photo, .*"
+                index: 0
+- extendedWaitUntil:
+      visible: "Change thumbnail"
+      timeout: 60000
+
+- scrollUntilVisible:
+      element:
+          id: "upload-prompt"
+- tapOn:
+      id: "upload-prompt"
+- inputText: "A video uploaded by the end-to-end test"
+- hideKeyboard
+- scrollUntilVisible:
+      element:
+          id: "upload-submit"
+- tapOn:
+      id: "upload-submit"
+
+# Playback: the app returns to Home, with the new video first.
+- extendedWaitUntil:
+      visible: "Play ${output.title}"
+      timeout: 60000
+- tapOn:
+      text: "Play ${output.title}"
+      index: 0
+- assertVisible:
+      id: "video-player"
+- extendedWaitUntil:
+      notVisible: "Loading"
+      timeout: 30000
+- assertNotVisible: "This video could not be played."
