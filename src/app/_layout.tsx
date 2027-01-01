@@ -76,7 +76,7 @@ function Navigation({ signedIn }: { signedIn: boolean }) {
                         headerTransparent: false,
                         headerBackButtonDisplayMode: "minimal",
                     }}>
-                    <Stack.Protected guard={signedIn} redirectTo='/onboarding'>
+                    <Stack.Protected guard={signedIn} redirectTo='onboarding'>
                         <Stack.Screen
                             name='(tabs)'
                             options={{ headerShown: false }}
