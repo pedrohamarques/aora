@@ -28,6 +28,7 @@ export default function TabsLayout() {
                 name='upload'
                 options={{
                     title: "Upload",
+                    tabBarButtonTestID: "tab-upload",
                     tabBarIcon: (props: TabIconProps) => (
                         <UploadIcon {...props} />
                     ),

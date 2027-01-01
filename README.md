@@ -38,6 +38,20 @@ The seed data has two users, `ana@example.com` and `bia@example.com`, with the p
 
 CI runs all of these, plus `npx expo-doctor`.
 
+## End-to-end test
+
+`.maestro/upload-and-play.yaml` signs in, uploads a video and plays it. CI does not run it.
+
+It needs [Maestro](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli.md) (with Java 17 or newer), an emulator or simulator, and the local backend with its seed data. Each run adds a video to that database.
+
+```bash
+npx supabase start
+npx expo run:android   # or run:ios; installs the app and starts Metro
+npm run test:e2e       # in a second terminal
+```
+
+The flow picks the files in the system's photo picker, whose labels change between OS versions. If it stops there, run `maestro hierarchy` with the picker open and update the selectors.
+
 ## Backend
 
 The schema, access rules and storage buckets are migrations in `supabase/migrations/`.
