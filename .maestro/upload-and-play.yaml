@@ -6,8 +6,8 @@ env:
 ---
 # Puts a video and a thumbnail in the device's library.
 - addMedia:
-      - "../supabase/seed-files/videos/11111111-1111-1111-1111-111111111111/bars.mp4"
-      - "../supabase/seed-files/thumbnails/11111111-1111-1111-1111-111111111111/bars.jpg"
+      - "media/bars.mp4"
+      - "media/bars.jpg"
 # A title of its own, so an earlier run's video is never taken for this one.
 - evalScript: ${output.title = "Maestro " + Date.now()}
 - launchApp:
@@ -28,8 +28,16 @@ env:
       visible:
           id: "tab-upload"
       timeout: 30000
-- tapOn:
-      id: "tab-upload"
+# A tap sent while Home is still loading can be lost, so it is sent again.
+- retry:
+      maxRetries: 3
+      commands:
+          - tapOn:
+                id: "tab-upload"
+          - extendedWaitUntil:
+                visible:
+                    id: "upload-title"
+                timeout: 5000
 - tapOn:
       id: "upload-title"
 - inputText: ${output.title}
@@ -44,6 +52,10 @@ env:
           - tapOn:
                 text: "Video taken on.*"
                 index: 0
+          # Some versions of the picker wait for a confirmation.
+          - tapOn:
+                text: "Done"
+                optional: true
 - runFlow:
       when:
           platform: iOS
@@ -65,6 +77,10 @@ env:
           - tapOn:
                 text: "Photo taken on.*"
                 index: 0
+          # Some versions of the picker wait for a confirmation.
+          - tapOn:
+                text: "Done"
+                optional: true
 - runFlow:
       when:
           platform: iOS
