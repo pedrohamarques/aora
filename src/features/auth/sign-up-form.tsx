@@ -9,7 +9,7 @@ import {
     isExpectedAuthError,
 } from "@/features/auth/auth-error";
 import { signUp } from "@/features/auth/auth-service";
-import { FormTextInput } from "@/features/auth/form-text-input";
+import { FormTextInput } from "@/components/form-text-input";
 import { signUpSchema, type SignUpValues } from "@/features/auth/schemas";
 import { reportError } from "@/lib/report-error";
 

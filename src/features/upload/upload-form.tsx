@@ -7,7 +7,7 @@ import { useToast } from "@pedrohalmeida/astro-native/Toast";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { FormTextInput } from "@/features/auth/form-text-input";
+import { FormTextInput } from "@/components/form-text-input";
 import { FileField } from "@/features/upload/file-field";
 import type { FileKind } from "@/features/upload/pick-file";
 import {
