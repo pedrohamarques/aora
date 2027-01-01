@@ -52,6 +52,14 @@ npm run test:e2e       # in a second terminal
 
 The flow picks the files in the system's photo picker, whose labels change between OS versions. If it stops there, run `maestro hierarchy` with the picker open and update the selectors.
 
+## Error reporting
+
+Crashes and failed requests go to [Sentry](https://sentry.io/), from release builds only. Reports carry the user's id, and a replay of what led to the error with text and images masked. The setup is in `src/lib/sentry.ts`; report an error that the app catches itself with `reportError`.
+
+A release build uploads source maps, so it needs an [organization auth token](https://docs.sentry.io/account/auth-tokens/) in the `SENTRY_AUTH_TOKEN` environment variable. Never commit it. To build without one, set `SENTRY_DISABLE_AUTO_UPLOAD=true`; stack traces then point at the minified code.
+
+If `android/` or `ios/` was generated before Sentry was added, run `npx expo prebuild --clean` once.
+
 ## Backend
 
 The schema, access rules and storage buckets are migrations in `supabase/migrations/`.
