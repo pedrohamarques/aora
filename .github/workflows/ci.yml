@@ -20,6 +20,8 @@ jobs:
             - run: npm ci
             - run: npm run lint
             - run: npm run format:check
+            # Without these, any string passes as a route path.
+            - run: npm run types:routes
             - run: npm run typecheck
             - run: npm test
             - run: npx expo-doctor
